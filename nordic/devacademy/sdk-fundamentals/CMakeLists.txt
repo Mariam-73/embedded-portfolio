@@ -4,6 +4,7 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(blinky)
 
-set(EXERCISE l2_e2)
+set(EXERCISE l3_e2)
 
 target_sources(app PRIVATE src/${EXERCISE}.c)
+target_sources(app PRIVATE src/myfunction.c)
