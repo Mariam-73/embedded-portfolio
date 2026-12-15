@@ -7,4 +7,4 @@ project(blinky)
 set(EXERCISE l3_e2)
 
 target_sources(app PRIVATE src/${EXERCISE}.c)
-target_sources(app PRIVATE src/myfunction.c)
+target_sources_ifdef(CONFIG_MYFUNCTION app PRIVATE src/myfunction.c)
