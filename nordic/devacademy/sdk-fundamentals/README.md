@@ -10,6 +10,7 @@ on the nRF52 DK (nRF52832) with nRF Connect SDK v3.4.3.
 |---|---|---|
 | L1 E2 | Blinky: LED1 toggles every 100 ms | `src/l1_e2.c` |
 | L2 E1 | Button controls LED (polling) | `src/l2_e1.c` |
+| L2 E2 | Button controls LED (interrupt) | `src/l2_e2.c` |
 
 ---
 
