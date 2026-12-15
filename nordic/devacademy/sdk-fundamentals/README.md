@@ -34,3 +34,11 @@ Button 1 (P0.13) is read every 100 ms; LED1 (P0.17) follows it.
 ![Logic analyzer: LED while pressing the button](docs/l2_e1_logic_analyzer.png)
 
 **Observation:** the LED only changes when the loop reads the button, so edges land on a ~100 ms grid (gaps of 100, 200, 300 ms…). 
+
+## L2 E2: Button toggles LED (interrupt)
+
+Button 1 triggers a GPIO interrupt; the callback toggles LED1. `main()` sleeps (`k_sleep(K_FOREVER)`).
+
+![Logic analyzer: LED toggling on each press](docs/l2_e2_logic_analyzer.png)
+
+**Observation:** the LED flips at the exact moment of each press (gaps of ~1.2–2.6 s, no 100 ms grid), with no polling delay and no missed presses. The CPU stays asleep between presses.
