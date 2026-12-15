@@ -25,6 +25,7 @@ static struct gpio_callback button_cb_data; /* the callback card */
 void button_pressed(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
 {
     gpio_pin_toggle_dt(&led);
+	printk("Button pressed, LED toggled\n");
 }
 
 int main(void)
