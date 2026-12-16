@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/logging/log.h>
 
 /* The devicetree node identifier for the "led0" alias. */
 #define LED0_NODE DT_ALIAS(led0)
@@ -23,13 +24,15 @@ static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
 static const struct gpio_dt_spec button = GPIO_DT_SPEC_GET(SW0_NODE, gpios);
 static struct gpio_callback button_cb_data; /* the callback card */
 
+LOG_MODULE_REGISTER(Less4_Exer2,LOG_LEVEL_DBG);
+
 void button_pressed_led(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
 {
     gpio_pin_toggle_dt(&led);
 	printk("Button pressed, LED toggled\n");
 }
 
-void button_pressed(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
+void button_pressed_printk(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
 {
 	int i;
 	long int factorial = 1;
@@ -47,9 +50,41 @@ void button_pressed(const struct device *dev, struct gpio_callback *cb, uint32_t
 	*/
 }
 
+void button_pressed(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
+{
+	int i;
+	long int factorial = 1;
+
+    LOG_INF("Calculating the factorials of numbers 1 to %d:",MAX_NUMBER_FACT);
+	for (i = 1; i <= MAX_NUMBER_FACT; i++) {
+		factorial = factorial * i;
+        LOG_INF("The factorial of %2d = %ld",i,factorial);
+	}
+	/*Important note!
+	Code in ISR runs at a high priority, therefore, 
+	it should be written with timing in mind.
+	Too lengthy or too complex tasks should not be performed by an ISR,
+	they should be deferred	to a thread.
+	*/
+}
+
 int main(void)
 {
 	int ret;
+
+	int exercise_num = 2;
+	uint8_t data[] = {0x00, 0x01, 0x02, 0x03,
+					0x04, 0x05, 0x06, 0x07,
+					'H', 'e', 'l', 'l','o'};
+	// Printf-like messages
+	LOG_INF("nRF Connect SDK Fundamentals");
+	LOG_INF("Exercise %d",exercise_num);    
+	LOG_DBG("A log message in debug level");
+	LOG_WRN("A log message in warning level!");
+	LOG_ERR("A log message in Error level!");
+	// Hexdump some data
+	LOG_HEXDUMP_INF(data, sizeof(data),"Sample Data!"); 
+
 
 	if (!gpio_is_ready_dt(&led) || !gpio_is_ready_dt(&button)) {
 		return -1; //convention: 0 sucess neg error
