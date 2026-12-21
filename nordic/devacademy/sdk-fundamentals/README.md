@@ -84,3 +84,11 @@ PulseView decode: address 0x57 + W → register 0xFF → repeated START → addr
 - **SDA (D3)** is the data. A bit is read while SCL is **high** (high = 1, low = 0). SDA only changes while SCL is low.
 - **Exception:** if SDA changes *while SCL is high*, it's a special signal, not data. Falling = **Start**, rising = **Stop**.
 - **9 clock pulses per byte:** 8 data bits + 1 ACK. On the 9th pulse, SDA low = ACK ("got it") and SDA high = NACK ("stop").
+
+### Reset
+
+Before configuring, the sensor is reset to a known state: write **0x40** (bit 6 = RESET) to MODE_CONFIG (0x09), then read it back until bit 6 clears itself.
+
+![Reset sequence](docs/l6_e1_reset.png)
+
+Capture: read PART_ID (0x15) → write 0x09 ← 0x40 (no repeated START: a write only goes one way) → 1 ms wait → read 0x09 = **0x00**. The reset finished within 1 ms, so the loop ran once.

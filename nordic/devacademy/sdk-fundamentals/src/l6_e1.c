@@ -17,6 +17,9 @@ static const struct i2c_dt_spec dev_max = I2C_DT_SPEC_GET(MAX_NODE);
 #define REG_PART_ID 0xFF
 #define REG_PART_ID_VAL 0x15
 
+#define REG_MODE_CONFIG 0x09
+#define RESET 0x40
+
 static int max_write(uint8_t reg, uint8_t value)
 {
 	uint8_t buf[2] = {reg, value};
@@ -50,8 +53,12 @@ int main(void)
 		printk("Wrong chip ID");
 		return -1;
 	}
-	while (1) {
-		k_sleep(K_FOREVER);
-	}
+	uint8_t mode;
+	max_write(REG_MODE_CONFIG, RESET);        // 1. start the reset
+	do {
+		k_msleep(1);                         // 2. wait 1 ms
+		max_read(REG_MODE_CONFIG, &mode);    // 3. read the register back
+	} while (mode & RESET);                   // 4. still 1? go back to step 2
+	
 	return 0;
 }
