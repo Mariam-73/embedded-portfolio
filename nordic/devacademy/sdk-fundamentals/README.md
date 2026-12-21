@@ -79,3 +79,8 @@ Used my own MAX30102 heart-rate sensor instead of the course's BME280, and read 
 ![I2C read of PART_ID](docs/l6_e1_logic_analyzer.png)
 
 PulseView decode: address 0x57 + W → register 0xFF → repeated START → address 0x57 + R → **0x15**. Clock 100 kHz.
+
+- **SCL (D1)** is the clock, driven by the nRF52. It says *when* to read the data.
+- **SDA (D3)** is the data. A bit is read while SCL is **high** (high = 1, low = 0). SDA only changes while SCL is low.
+- **Exception:** if SDA changes *while SCL is high*, it's a special signal, not data. Falling = **Start**, rising = **Stop**.
+- **9 clock pulses per byte:** 8 data bits + 1 ACK. On the 9th pulse, SDA low = ACK ("got it") and SDA high = NACK ("stop").
