@@ -3,3 +3,8 @@ source "Kconfig.zephyr"
 config MYFUNCTION
 	bool "Enable my function"
 	default n
+
+config APP_MAX30102
+	bool "MAX30102 heart-rate sensor driver"
+	default n
+	depends on I2C

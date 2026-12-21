@@ -8,3 +8,4 @@ set(EXERCISE l6_e1)
 
 target_sources(app PRIVATE src/${EXERCISE}.c)
 target_sources_ifdef(CONFIG_MYFUNCTION app PRIVATE src/myfunction.c)
+target_sources_ifdef(CONFIG_APP_MAX30102 app PRIVATE src/max30102.c)
