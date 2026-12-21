@@ -1,3 +1,13 @@
 &uart0 {
 	hw-flow-control;
 };
+
+&i2c0 {
+	status = "okay";
+
+	max30102: max30102@57 {
+		compatible = "i2c-device";
+		status = "okay";
+		reg = <0x57>;
+	};
+};

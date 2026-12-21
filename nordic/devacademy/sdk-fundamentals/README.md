@@ -12,7 +12,7 @@ on the nRF52 DK (nRF52832) with nRF Connect SDK v3.4.3.
 | L2 E1 | Button controls LED (polling) | `src/l2_e1.c` |
 | L2 E2 | Button controls LED (interrupt) | `src/l2_e2.c` |
 | L5 E1 | Control LEDs 1–3 from the keyboard over UART (async API) | `src/l5_e1.c` |
-
+| L6 E1 | I2C: read MAX30102 PART_ID | `src/l6_e1.c` |
 ---
 
 ## L1 E2: Blinky
@@ -65,3 +65,17 @@ deferred logger (`CONFIG_LOG=y`), while `uart_tx()` writes directly to UART0.
 **Observation:** each key press toggles only its own LED (LEDs are active-low: low = on).
 Typing 1, 2, 3 twice each toggles each LED on and off; typing 1-2-3 quickly turns all three
 on in sequence.
+
+## Lesson 6, Exercise 1: I2C with the MAX30102
+
+Used my own MAX30102 heart-rate sensor instead of the course's BME280, and read its PART_ID register to check the I2C connection.
+
+**Wiring:** VIN → VDD, GND → GND, SCL → P0.27, SDA → P0.26 (board's default I2C0 pins, so no pinctrl needed).
+
+**Address:** the datasheet gives 0xAE (write) / 0xAF (read). Zephyr uses the 7-bit address: **0x57**.
+
+**Result:** `PART_ID = 0x15` ✓
+
+![I2C read of PART_ID](docs/l6_e1_logic_analyzer.png)
+
+PulseView decode: address 0x57 + W → register 0xFF → repeated START → address 0x57 + R → **0x15**. Clock 100 kHz.
