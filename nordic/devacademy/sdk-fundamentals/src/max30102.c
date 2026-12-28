@@ -30,6 +30,8 @@ static const struct reg_val config[] = {
 	{ MAX30102_REG_MODE_CONFIG, MODE_SPO2 },
 };
 
+static uint8_t fifo_buf[32 * 6];
+
 int max30102_write_reg(uint8_t reg, uint8_t value)
 {
 	return i2c_reg_write_byte_dt(&dev_max, reg, value);
@@ -108,4 +110,51 @@ int max30102_init(void)
 
 	LOG_INF("Configured: SpO2 mode, 100 samples/s");
 	return 0;
+}
+
+int max30102_read_fifo(void)
+{
+	uint8_t wr, rd, ovf;
+
+	max30102_read_reg(MAX30102_REG_FIFO_WR_PTR, &wr);
+	max30102_read_reg(MAX30102_REG_OVF_COUNTER, &ovf);
+	max30102_read_reg(MAX30102_REG_FIFO_RD_PTR, &rd);
+
+	uint8_t num = (wr - rd) & 0x1F;	/* & 0x1F handles wrap-around */
+
+	if (ovf > 0) {
+		LOG_WRN("FIFO overflow: %u samples lost", ovf);
+		max30102_write_reg(MAX30102_REG_FIFO_RD_PTR, wr);  /* oldest sample is at WR */
+		num = 32;
+	}
+	LOG_INF("WR=%2u RD=%2u OVF=%2u -> waiting=%2u", wr, rd, ovf, num);
+	
+    if (num == 0) {
+		return 0;			/* nothing to read */
+	}
+
+	/* Step 10b: read num samples, 6 bytes each */
+	int ret = i2c_burst_read_dt(&dev_max, MAX30102_REG_FIFO_DATA, fifo_buf, num * 6);
+    LOG_HEXDUMP_INF(fifo_buf, num * 6, "FIFO bytes:");
+	for (int i = 0; i < num; i++) {
+		uint8_t *s = &fifo_buf[i * 6];		/* start of sample i */
+
+		uint32_t red = (((uint32_t)s[0] << 16) | ((uint32_t)s[1] << 8) | s[2]) & 0x3FFFF;
+		uint32_t ir  = (((uint32_t)s[3] << 16) | ((uint32_t)s[4] << 8) | s[5]) & 0x3FFFF;
+
+		LOG_INF("sample %2d: red=%6u ir=%6u", i, red, ir);
+	}
+	if (ret) {
+		LOG_ERR("FIFO read failed (%d)", ret);
+		return ret;
+	}
+
+	/* test only: what the pointers look like now */
+	max30102_read_reg(MAX30102_REG_FIFO_WR_PTR, &wr);
+	max30102_read_reg(MAX30102_REG_OVF_COUNTER, &ovf);
+	max30102_read_reg(MAX30102_REG_FIFO_RD_PTR, &rd);
+	LOG_INF("after:  WR=%2u RD=%2u OVF=%2u", wr, rd, ovf);
+
+    return num;
+
 }

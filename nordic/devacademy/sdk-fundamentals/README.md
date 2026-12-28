@@ -92,3 +92,48 @@ Before configuring, the sensor is reset to a known state: write **0x40** (bit 6 
 ![Reset sequence](docs/l6_e1_reset.png)
 
 Capture: read PART_ID (0x15) → write 0x09 ← 0x40 (no repeated START: a write only goes one way) → 1 ms wait → read 0x09 = **0x00**. The reset finished within 1 ms, so the loop ran once.
+
+**FIFO overflow test:** stopped reading for 1 s. With rollover on, the FIFO keeps overwriting the oldest samples: WR keeps moving, RD stays put, and OVF_COUNTER counts the lost samples (saturates at 31). So after an overflow, WR − RD is wrong: the FIFO holds 32 samples and the oldest is at WR. Fix: if OVF > 0, set RD_PTR = WR_PTR and read 32.
+
+### Debugging the FIFO read
+
+**1. WR moved by about 10 every loop**
+- Saw: `WR=10 → 20 → 31` with nothing reading the FIFO.
+- Why: 400 samples/s with averaging of 4 = 100 samples/s, and the loop ran every ~101.7 ms
+  (from the log timestamps), so 10 or 11 new samples each time.
+
+**2. Overflow**
+- Saw: `WR=10 RD=0 OVF=10`, then `WR=20 RD=0 OVF=20`, then
+  `WR=28 RD=0 OVF=31`. WR kept moving, RD stayed at 0, and OVF stopped at 31.
+- Cause: with rollover on, the FIFO keeps overwriting the oldest samples. Waiting samples = `WR − RD` gave 10, 20
+  and 28 instead of 32.
+- Fix: check `ovf > 0`. Then the FIFO is full and the oldest sample is at WR, so write WR
+  into RD and read all 32.
+
+**3. Values over the 18-bit maximum with a finger on**
+- Saw: bytes `15 83 c7` → 1,409,991. The maximum for 18 bits is 262,143.
+- Cause: the top 6 bits of the first byte weren't 0 (`0x15` = bits 20, 18 and 16 set). Without
+  a finger the first byte was `00`.
+- Fix: mask with `0x3FFFF` → 99,271.
+
+
+**4. ADC values**
+
+- 1 count = 4096 nA / 262,144 = 15.625 pA, from SPO2_CONFIG in `max30102.c`:
+
+```
+MAX30102_REG_SPO2_CONFIG, 0b00101111   /* 0 | 01: 4096 nA | 011: 400 sps | 11: 411 us, 18-bit */
+```
+
+
+
+| | Reading | Photodiode current | % of full scale |
+|---|---|---|---|
+| Finger on, red | ~103,000 | ~1,609 nA | 39% |
+| Finger on, IR | ~126,000 | ~1,969 nA | 48% |
+| Finger off, red | ~945 | ~15 nA | 0.4% |
+| Finger off, IR | ~690 | ~11 nA | 0.3% |
+
+- Finger off, red varied between 933 and 965 (±16 counts, ±0.25 nA).
+- Finger on, red went from 102,870 to 103,192 over 7 samples (60 ms), +322 counts.
+- Conclusion: both channels sit at 39–48% of full scale with a finger on, so the current settings (4096 nA range, 6.2 mA LEDs) work. No reconfiguration needed.

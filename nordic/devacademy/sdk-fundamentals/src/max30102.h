@@ -20,5 +20,6 @@
 int max30102_init(void);
 int max30102_read_reg(uint8_t reg, uint8_t *value);
 int max30102_write_reg(uint8_t reg, uint8_t value);
+int max30102_read_fifo(void);
 
 #endif /* MAX30102_H */
