@@ -1,5 +1,4 @@
 # Embedded portfolio
-Firmware projects by Mariam Manzoor.
 
 | Platform | Projects |
 |---|---|
