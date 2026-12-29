@@ -3,7 +3,7 @@
 
 /* STEP 2 - Define stack size and scheduling priority used by each thread */
 #define STACKSIZE 1024
-#define THREAD0_PRIORITY 7
+#define THREAD0_PRIORITY 6
 #define THREAD1_PRIORITY 7
 
 void thread0(void)
@@ -14,7 +14,8 @@ void thread0(void)
 		/* STEP 6 - Make the thread yield */
 		// k_yield();
 		/* STEP 10 - Put the thread to sleep */
-		k_msleep(5);
+		// k_msleep(5);
+		k_busy_wait(2000000);
 	}
 }
 
@@ -26,7 +27,8 @@ void thread1(void)
 		/* STEP 8 - Make the thread yield */
 		// k_yield();
 		/* STEP 10 - Put the thread to sleep */
-		k_msleep(5);
+		// k_msleep(5);
+		k_busy_wait(2000000);
 	}
 }
 

@@ -8,15 +8,15 @@ on the nRF52 DK (nRF52832) with nRF Connect SDK v3.4.3.
 
 | Exercise | What it does | Source |
 |---|---|---|
-| L1 E2 | Blinky: LED1 toggles every 100 ms | `src/l1_e2.c` |
+| L1 | Blinky: LED1 toggles every 100 ms | `src/l1_e2.c` |
 | L2 E1 | Button controls LED (polling) | `src/l2_e1.c` |
 | L2 E2 | Button controls LED (interrupt) | `src/l2_e2.c` |
-| L5 E1 | Control LEDs 1–3 from the keyboard over UART (async API) | `src/l5_e1.c` |
-| L6 E1 | I2C: read MAX30102  `src/l6_e1.c` |
-| L7 E1 | Threads: two threads at the same priority, starvation | `src/l7_e1.c` |
+| L5 | Control LEDs 1–3 from the keyboard over UART (async API) | `src/l5_e1.c` |
+| L6 | I2C: read MAX30102  `src/l6_e1.c` |
+| L7 | Threads: two threads at the same priority, starvation, time slicing | `src/l7_e1.c` |
 ---
 
-## L1 E2: Blinky
+## L1: Blinky
 
 LED1 (P0.17) toggled every 100 ms, measured with a logic analyzer.
 
@@ -48,7 +48,7 @@ Button 1 triggers a GPIO interrupt; the callback toggles LED1. `main()` sleeps (
 
 ---
 
-## L5 E1: Controlling LEDs through UART
+## L5: Controlling LEDs through UART
 
 At start-up the board sends a welcome message with `uart_tx()`. `uart_rx_enable()` then
 receives characters in the background (EasyDMA). Typing `1`, `2` or `3` in the terminal
@@ -67,7 +67,7 @@ deferred logger (`CONFIG_LOG=y`), while `uart_tx()` writes directly to UART0.
 Typing 1, 2, 3 twice each toggles each LED on and off; typing 1-2-3 quickly turns all three
 on in sequence.
 
-## Lesson 6, Exercise 1: I2C with the MAX30102
+## L6: I2C with the MAX30102
 
 Used my own MAX30102 heart-rate sensor instead of the course's BME280, and read its PART_ID register to check the I2C connection.
 
@@ -136,9 +136,9 @@ MAX30102_REG_SPO2_CONFIG, 0b00101111   /* 0 | 01: 4096 nA | 011: 400 sps | 11: 4
 
 - both channels sit at 39–48% of full scale with a finger on, so the current settings (4096 nA range, 6.2 mA LEDs) work. No reconfiguration needed.
 
-## Lesson 7: Threads
+## L7: Threads
 
-**E1: two threads at priority 7 (no yield, no sleep)**
+
 - Nothing printed at first. With `CONFIG_LOG=y` (from Lesson 4), printk goes through the deferred
   logger, and thread0 never gave up the CPU, so the low-priority logging thread never ran.
   Fixed with `CONFIG_LOG_PRINTK=n`.
