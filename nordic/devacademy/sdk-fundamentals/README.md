@@ -12,7 +12,8 @@ on the nRF52 DK (nRF52832) with nRF Connect SDK v3.4.3.
 | L2 E1 | Button controls LED (polling) | `src/l2_e1.c` |
 | L2 E2 | Button controls LED (interrupt) | `src/l2_e2.c` |
 | L5 E1 | Control LEDs 1–3 from the keyboard over UART (async API) | `src/l5_e1.c` |
-| L6 E1 | I2C: read MAX30102 PART_ID | `src/l6_e1.c` |
+| L6 E1 | I2C: read MAX30102  `src/l6_e1.c` |
+| L7 E1 | Threads: two threads at the same priority, starvation | `src/l7_e1.c` |
 ---
 
 ## L1 E2: Blinky
@@ -134,3 +135,13 @@ MAX30102_REG_SPO2_CONFIG, 0b00101111   /* 0 | 01: 4096 nA | 011: 400 sps | 11: 4
 | Finger off, IR | ~690 | ~11 nA | 0.3% |
 
 - both channels sit at 39–48% of full scale with a finger on, so the current settings (4096 nA range, 6.2 mA LEDs) work. No reconfiguration needed.
+
+## Lesson 7: Threads
+
+**E1: two threads at priority 7 (no yield, no sleep)**
+- Nothing printed at first. With `CONFIG_LOG=y` (from Lesson 4), printk goes through the deferred
+  logger, and thread0 never gave up the CPU, so the low-priority logging thread never ran.
+  Fixed with `CONFIG_LOG_PRINTK=n`.
+- Then both threads printed in bursts instead of only thread0. In SDK v3.4.3 time
+  slicing is on by default (`CONFIG_TIMESLICE_SIZE=20`), so same-priority threads swap every 20 ms.
+  Set `CONFIG_TIMESLICE_SIZE=0` to get the course's result.
