@@ -133,6 +133,4 @@ MAX30102_REG_SPO2_CONFIG, 0b00101111   /* 0 | 01: 4096 nA | 011: 400 sps | 11: 4
 | Finger off, red | ~945 | ~15 nA | 0.4% |
 | Finger off, IR | ~690 | ~11 nA | 0.3% |
 
-- Finger off, red varied between 933 and 965 (±16 counts, ±0.25 nA).
-- Finger on, red went from 102,870 to 103,192 over 7 samples (60 ms), +322 counts.
-- Conclusion: both channels sit at 39–48% of full scale with a finger on, so the current settings (4096 nA range, 6.2 mA LEDs) work. No reconfiguration needed.
+- both channels sit at 39–48% of full scale with a finger on, so the current settings (4096 nA range, 6.2 mA LEDs) work. No reconfiguration needed.
