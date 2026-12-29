@@ -9,7 +9,7 @@
 #define WORKQ_PRIORITY   4
 
 
-// Define stack area used by workqueue thread
+// Define stack area used by named my_stack_area
 static K_THREAD_STACK_DEFINE(my_stack_area, STACKSIZE);
 
 // Define queue structure

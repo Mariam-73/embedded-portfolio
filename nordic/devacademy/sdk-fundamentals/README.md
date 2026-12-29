@@ -145,3 +145,11 @@ MAX30102_REG_SPO2_CONFIG, 0b00101111   /* 0 | 01: 4096 nA | 011: 400 sps | 11: 4
 - Then both threads printed in bursts instead of only thread0. In SDK v3.4.3 time
   slicing is on by default (`CONFIG_TIMESLICE_SIZE=20`), so same-priority threads swap every 20 ms.
   Set `CONFIG_TIMESLICE_SIZE=0` to get the course's result.
+
+
+- work queue thread:
+
+1. `offload_function()` calls `emulate_work()`. Needed because the work queue only calls functions of the form `void f(struct k_work *)`.
+2. `k_work_queue_start(&offload_work_q, ...)` starts the work queue thread (own stack `my_stack_area`, priority `WORKQ_PRIORITY`).
+3. `k_work_init(&my_work.work, offload_function)` links the job to its function.
+4. In the loop, thread0 calls `k_work_submit_to_queue(&offload_work_q, &my_work.work)`, which adds `my_work.work` to `offload_work_q` and returns immediately. The work queue thread then runs `offload_function()` when thread0 and thread1 aren't using the CPU, which calls `emulate_work()`.
