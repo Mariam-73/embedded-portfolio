@@ -93,7 +93,6 @@ Before configuring, the sensor is reset to a known state: write **0x40** (bit 6 
 
 Capture: read PART_ID (0x15) → write 0x09 ← 0x40 (no repeated START: a write only goes one way) → 1 ms wait → read 0x09 = **0x00**. The reset finished within 1 ms, so the loop ran once.
 
-**FIFO overflow test:** stopped reading for 1 s. With rollover on, the FIFO keeps overwriting the oldest samples: WR keeps moving, RD stays put, and OVF_COUNTER counts the lost samples (saturates at 31). So after an overflow, WR − RD is wrong: the FIFO holds 32 samples and the oldest is at WR. Fix: if OVF > 0, set RD_PTR = WR_PTR and read 32.
 
 ### Debugging the FIFO read
 
